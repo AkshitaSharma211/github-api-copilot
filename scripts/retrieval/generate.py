@@ -1,8 +1,6 @@
 import os
 import sys
 import json
-import chromadb
-from sentence_transformers import SentenceTransformer
 from groq import Groq
 from dotenv import load_dotenv
 from hybrid_search import hybrid_search
@@ -10,13 +8,9 @@ from hybrid_search import hybrid_search
 
 load_dotenv()
 
-client = chromadb.PersistentClient(path='data/processed/chroma_db')
-collection = client.get_collection(name='github_api_docs')
-model = SentenceTransformer('BAAI/bge-small-en-v1.5')
 groq_client = Groq(api_key=os.environ.get('GROQ_API_KEY'))
 
 sys.path.append(os.path.join(os.path.dirname(__file__)))
-
 def retrieve(query, k=5):
     results = hybrid_search(query, top_k=k)
     return [(chunk['text'], {'source_url': chunk['source_url']}, score) for chunk, score in results]
