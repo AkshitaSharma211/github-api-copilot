@@ -12,7 +12,7 @@ export default function App() {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const text = question.trim()
     if (!text || loading) return
@@ -21,12 +21,32 @@ export default function App() {
     setQuestion('')
     setLoading(true)
 
-    setTimeout(() => {   // fake backend
-      setMessages((old) => [...old, { role: 'assistant', text: 'Test reply.' }])
-      setLoading(false)
-    }, 1000)
-  }
+    let reply
+    try {
+      const res = await fetch('/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: text }),
+      })
+      const data = await res.json().catch(() => ({}))
 
+      if (res.ok) {
+        reply = { text: data.answer, sources: data.sources }
+      } else if (res.status === 422) {
+        reply = { text: 'Questions must be 3 to 500 characters.' }
+      } else if (res.status === 429) {
+        reply = { text: data.detail || 'Request limit reached. Please try again later.' }
+      } else {
+        reply = { text: data.detail || 'The server could not answer. Please try again.' }
+      }
+    } catch {
+      reply = { text: 'Could not reach the server. Check your connection.' }
+    }
+
+    setMessages((old) => [...old, { role: 'assistant', ...reply }])
+    setLoading(false)
+  }
+  
   function handleKeyDown(e) {
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit(e)
   }
