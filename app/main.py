@@ -20,7 +20,11 @@ logger = logging.getLogger("github-api-copilot")
 app = FastAPI(title="GitHub API Copilot")
 
 # --- Rate limiting: caps requests per IP so no one can burn your free API quota ---
-limiter = Limiter(key_func=get_remote_address)
+def client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    return forwarded.split(",")[0].strip() if forwarded else get_remote_address(request)
+
+limiter = Limiter(key_func=client_ip)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -46,7 +50,9 @@ class Query(BaseModel):
 
 
 @app.post("/query")
-@limiter.limit("10/minute")   # adjust as needed once you see real usage patterns
+@limiter.limit("10/minute")
+@limiter.limit("50/day")
+@limiter.limit("200/day", key_func=lambda: "everyone")
 def query(request: Request, q: Query):
     try:
         return answer(q.question)
