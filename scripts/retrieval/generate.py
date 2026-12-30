@@ -11,7 +11,7 @@ load_dotenv()
 groq_client = Groq(api_key=os.environ.get('GROQ_API_KEY'), timeout=20.0, max_retries=2)
 
 sys.path.append(os.path.join(os.path.dirname(__file__)))
-def retrieve(query, k=5):
+def retrieve(query, k=8):
     results = hybrid_search(query, top_k=k)
     return [(chunk['text'], {'source_url': chunk['source_url'], 'method': chunk.get('method', ''), 'path': chunk.get('path', '')}, score) for chunk, score in results]
 
@@ -25,7 +25,7 @@ def build_prompt(query, chunks):
 
     return template.format(context=context, query=query)
 
-def answer(query, k=5):
+def answer(query, k=8):
     chunks = retrieve(query, k)
     prompt = build_prompt(query, chunks)
 
