@@ -2,6 +2,7 @@ import sys, os
 sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'scripts', 'retrieval'))
 
 import logging
+import groq
 from generate import answer
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -49,6 +50,10 @@ class Query(BaseModel):
 def query(request: Request, q: Query):
     try:
         return answer(q.question)
+    except groq.RateLimitError:
+        raise HTTPException(status_code=429, detail="The AI service is busy. Please try again in a minute.")
+    except groq.APIConnectionError:  # includes timeouts
+        raise HTTPException(status_code=503, detail="Couldn't reach the AI service. Please try again.")    
     except Exception as e:
         # Never leak internal stack traces / raw error strings to the client.
         logger.exception(f"Failed to answer question: {q.question!r}")

@@ -8,12 +8,12 @@ from hybrid_search import hybrid_search
 
 load_dotenv()
 
-groq_client = Groq(api_key=os.environ.get('GROQ_API_KEY'))
+groq_client = Groq(api_key=os.environ.get('GROQ_API_KEY'), timeout=20.0, max_retries=2)
 
 sys.path.append(os.path.join(os.path.dirname(__file__)))
 def retrieve(query, k=5):
     results = hybrid_search(query, top_k=k)
-    return [(chunk['text'], {'source_url': chunk['source_url']}, score) for chunk, score in results]
+    return [(chunk['text'], {'source_url': chunk['source_url'], 'method': chunk.get('method', ''), 'path': chunk.get('path', '')}, score) for chunk, score in results]
 
 def build_prompt(query, chunks):
     context = ""
@@ -58,9 +58,13 @@ def answer(query, k=5):
     return {
         "answer": model_answer,
         "source_url": model_sources,
-        "hallucinated_citations": hallucinated
+        "hallucinated_citations": hallucinated,
+        "sources": [
+            {"id": i + 1, **meta, "text": doc}
+            for i, (doc, meta, _) in enumerate(chunks)
+            if meta["source_url"] in model_sources
+        ]
     }
-
 if __name__ == "__main__":
     test_questions = [
         "What does the endpoint for getting a single issue do?",
