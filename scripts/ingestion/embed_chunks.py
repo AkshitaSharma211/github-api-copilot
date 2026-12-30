@@ -1,10 +1,10 @@
 import json
-from sentence_transformers import SentenceTransformer
 import numpy as np
+from fastembed import TextEmbedding
 
 chunks = json.load(open('data/processed/chunks.json'))
-model = SentenceTransformer('BAAI/bge-small-en-v1.5')
-embeddings = model.encode([c['text'] for c in chunks], show_progress_bar=True)
+model = TextEmbedding('BAAI/bge-small-en-v1.5')
+embeddings = np.array(list(model.embed([c['text'] for c in chunks])))
 
 print(embeddings.shape)
 np.save('data/processed/chunk_embeddings.npy', embeddings)

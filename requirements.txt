@@ -75,7 +75,6 @@ rpds-py==2026.6.3
 safetensors==0.8.0
 scikit-learn==1.9.0
 scipy==1.18.1
-sentence-transformers==6.0.1
 setuptools==81.0.0
 shellingham==1.5.4
 six==1.17.0
@@ -83,9 +82,7 @@ sympy==1.14.0
 tenacity==9.1.4
 threadpoolctl==3.6.0
 tokenizers==0.23.1
-torch==2.11.0
 tqdm==4.70.0
-transformers==5.16.1
 typer==0.27.2
 typing-inspection==0.4.4
 typing_extensions==4.16.0
@@ -99,6 +96,6 @@ yarl==1.24.5
 groq==0.37.1
 fastapi==0.141.1
 rank-bm25==0.2.2
-sentence-transformers==6.0.1
 slowapi==0.1.10
 uvicorn==0.52.4
+fastembed==0.10.1

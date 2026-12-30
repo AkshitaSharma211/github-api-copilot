@@ -1,7 +1,7 @@
 import json
 import re
 import chromadb
-from sentence_transformers import SentenceTransformer
+from fastembed import TextEmbedding
 from rank_bm25 import BM25Okapi
 
 STOPWORDS = {
@@ -21,7 +21,7 @@ bm25 = BM25Okapi(tokenized)
 
 client = chromadb.PersistentClient(path='data/processed/chroma_db')
 collection = client.get_collection(name='github_api_docs')
-model = SentenceTransformer('BAAI/bge-small-en-v1.5')
+model = TextEmbedding('BAAI/bge-small-en-v1.5')
 
 def bm25_rank(query, k=50):
     scores = bm25.get_scores(tokenize(query))
@@ -29,8 +29,8 @@ def bm25_rank(query, k=50):
     return [chunks[i]['chunk_id'] for i in top_idx]
 
 def vector_rank(query, k=50):
-    query_embedding = model.encode([query]).tolist()
-    results = collection.query(query_embeddings=query_embedding, n_results=k)
+    query_embedding = [v.tolist() for v in model.embed([query])]
+    results = collection.query(query_embeddings=list(model.embed([query])), n_results=k)
     return [int(cid) for cid in results['ids'][0]]
 
 def reciprocal_rank_fusion(bm25_ids, vector_ids, k=60):
