@@ -38,13 +38,11 @@ def answer(query, k=5):
     )
 
     raw = response.choices[0].message.content
-    print("RAW MODEL OUTPUT:", raw)  
 
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
-        return {"answer": "Error: model did not return valid JSON.", "source_url": [], "raw": raw}
-
+        return {"answer": "Sorry, I couldn't generate a proper answer. Please try again.", "source_url": [], "sources": []}
     model_answer = parsed.get("answer", "")
     model_sources = parsed.get("source_url", [])
 

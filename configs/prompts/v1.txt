@@ -20,3 +20,5 @@ Context:
 {context}
 
 Question: {query}
+
+- A shared word is not enough. If the question is about a general concept (such as Git basics) that the context does not directly explain, reply with the sentence above and an empty source_url list.
