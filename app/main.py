@@ -21,8 +21,7 @@ app = FastAPI(title="GitHub API Copilot")
 
 # --- Rate limiting: caps requests per IP so no one can burn your free API quota ---
 def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    return forwarded.split(",")[0].strip() if forwarded else get_remote_address(request)
+    return request.headers.get("cf-connecting-ip") or get_remote_address(request)
 
 limiter = Limiter(key_func=client_ip)
 app.state.limiter = limiter
