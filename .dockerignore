@@ -5,3 +5,5 @@ __pycache__/
 .git/
 .gitignore
 results.jsonl
+frontend/node_modules
+frontend/dist

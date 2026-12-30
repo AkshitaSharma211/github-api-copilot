@@ -81,10 +81,4 @@ def query(request: Request, q: Query):
 def health():
     return {"status": "ok"}
 
-
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-
-
-@app.get("/")
-def root():
-    return FileResponse("app/static/index.html")
+app.mount("/", StaticFiles(directory="frontend/dist", html=True), name="frontend")
