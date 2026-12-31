@@ -3,9 +3,9 @@ import Chat from './Chat'
 
 const examples = [
   'How do I create a repository?',
-  'How do I authenticate to the GitHub API?',
+  'How do I create an issue?',
   'Which endpoints list pull requests?',
-  'How do pagination parameters work?',
+  'How do I merge a pull request?',
 ]
 export default function App() {
   const [question, setQuestion] = useState('')
