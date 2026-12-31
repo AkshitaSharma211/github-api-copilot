@@ -9,13 +9,20 @@ A grounded question-answering tool for the GitHub REST API — ask about an endp
 
 <br>
 
+## Screenshots
+
+![Landing page](docs/landing.png)
+![Answer with sources](docs/chat.png)
+
+<br>
+
 ## Features
 
 🔍 **Retrieval**
 
 * Hybrid search — BM25 + vector similarity
 * Reciprocal Rank Fusion to combine rankings
-* Top-5 relevant chunks per query
+* Top 8 chunks sent to the model
 * 94.29% recall@5 on a 105-question verified golden dataset
 
 🧠 **Generation**
@@ -27,13 +34,12 @@ A grounded question-answering tool for the GitHub REST API — ask about an endp
 ✅ **Citation Validation**
 
 * Every returned source URL checked against what was actually retrieved
-* Unverified citations flagged in the UI, not silently shown
-* No answer without at least one real source
+* Only sources matching retrieved documentation are displayed
 
 🔐 **API Hardening**
 
 * Input validation (length, non-empty)
-* Rate limiting (10 requests/min per IP)
+* Rate limits: 10/min and 50/day per visitor, 200/day in total
 * No raw stack traces ever returned to the client
 
 <br>
@@ -59,7 +65,7 @@ Nothing relevant is retrieved (usually because the question is conceptual — au
 **Retrieval**
 
 * ChromaDB (persistent vector store)
-* sentence-transformers (`bge-small-en-v1.5`)
+* FastEmbed on ONNX Runtime (`bge-small-en-v1.5`)
 * BM25 (`rank_bm25`)
 
 **Generation**
@@ -69,8 +75,9 @@ Nothing relevant is retrieved (usually because the question is conceptual — au
 
 **Frontend**
 
-* Vanilla JS, no framework
-* Citation pills + hallucination warning UI
+* React + Vite
+* Markdown, code highlighting and copy buttons
+* Expandable source panels
 
 <br>
 
@@ -113,6 +120,7 @@ GROQ_API_KEY=your_key_here
 ### Development
 
 ```bash
+cd frontend && npm ci && npm run build && cd ..
 uvicorn app.main:app --reload
 ```
 
@@ -122,9 +130,8 @@ The app will be available at `http://localhost:8000`.
 
 ```
 app/
-├── main.py              # FastAPI entrypoint, routes, middleware
-└── static/
-    └── index.html        # frontend
+└── main.py              # FastAPI entrypoint, routes, middleware
+frontend/                 # React app
 scripts/
 ├── ingestion/            # spec extraction, chunking, embedding
 ├── retrieval/            # hybrid search, RRF, generation
@@ -144,13 +151,17 @@ Tested against a 105-question golden dataset, every gold answer manually verifie
 |---|---|
 | **Recall@5** | **94.29%** (99/105) |
 | **Refusal accuracy** | under correction — two golden-dataset questions found mislabeled during review |
-| **Faithfulness** | **94.3%** — complete, all 105 questions judged |
+| **Faithfulness** | being re-measured after the latest retrieval changes |
 
 <br>
 
 ## Deployment
 
 Containerized with Docker, deployed on Render. Getting there surfaced a few real, worth-noting issues: a platform Python-version mismatch broke a pinned dependency, several packages installed locally were missing from `requirements.txt` (caught one at a time via clean-environment build failures), and the default Linux `torch` install pulled in several GB of unused NVIDIA CUDA libraries — fixed by installing the CPU-only build explicitly, which also cut build time from ~45 minutes to under 4.
+
+<br>
+
+To fit a 512 MB instance, embeddings later moved from PyTorch to ONNX Runtime, with Recall@5 unchanged (99/105).
 
 <br>
 
